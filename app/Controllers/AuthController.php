@@ -141,14 +141,30 @@ class AuthController
 
     public function logout(): void
 {
-    unset($_SESSION['usuario']);
+        $_SESSION = [];
 
-    $_SESSION = [];
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
 
-    session_destroy();
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params['path'],
+                $params['domain'],
+                $params['secure'],
+                $params['httponly']
+            );
+        }
 
-    header('Location: ?controller=auth&action=login');
-    exit;
+        session_destroy();
+
+        session_start();
+
+        $_SESSION['mensagem'] = 'Sessão encerrada com sucesso.';
+
+        header('Location: ?controller=auth&action=login');
+        exit;
 }
     
 }
